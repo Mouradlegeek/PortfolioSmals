@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Smals — Audit Stratégique</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            line-height: 1.7;
+            background: #f9f9f9;
+        }
+        nav {
+            position: fixed; top: 0; width: 100%; background: #1a1a2e;
+            padding: 12px 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        nav ul {
+            display: flex; justify-content: center; flex-wrap: wrap;
+            list-style: none; gap: 6px;
+        }
+        nav ul li a {
+            color: #ccc; text-decoration: none; font-size: 0.82rem;
+            padding: 6px 12px; border-radius: 4px; transition: all 0.3s;
+        }
+        nav ul li a:hover, nav ul li a.active { color: #fff; background: #e94560; }
+        .hero {
+            height: 60vh; display: flex; align-items: center; justify-content: center;
+            text-align: center; color: #fff; margin-top: 50px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: ''; position: absolute; top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(233,69,96,0.1) 0%, transparent 60%);
+            animation: pulse 6s infinite;
+        }
+        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .hero h1 { font-size: 3rem; margin-bottom: 10px; position: relative; }
+        .hero p { font-size: 1.2rem; opacity: 0.85; position: relative; }
+        .hero .subtitle { font-size: 1rem; margin-top: 8px; opacity: 0.7; position: relative; }
+        section {
+            max-width: 960px; margin: 60px auto; padding: 40px;
+            background: #fff; border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        section h2 {
+            color: #1a1a2e; font-size: 1.8rem; margin-bottom: 25px;
+            padding-bottom: 10px; border-bottom: 3px solid #e94560;
+        }
+        section h2 span { color: #e94560; }
+        h4 { color: #0f3460; margin: 20px 0 10px; font-size: 1.1rem; }
+        p, li { font-size: 0.95rem; margin-bottom: 8px; }
+        ul { padding-left: 20px; }
+        ul li { margin-bottom: 6px; }
+        table {
+            width: 100%; border-collapse: collapse; margin: 20px 0;
+            font-size: 0.9rem;
+        }
+        table th {
+            background: #1a1a2e; color: #fff; padding: 12px;
+            text-align: left; font-weight: 600;
+        }
+        table td { padding: 10px 12px; border-bottom: 1px solid #eee; }
+        table tr:nth-child(even) { background: #f8f9fa; }
+        table tr:hover { background: #e8f4f8; }
+        .stat-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px; margin: 20px 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #1a1a2e, #0f3460);
+            color: #fff; padding: 25px; border-radius: 10px; text-align: center;
+        }
+        .stat-card .number { font-size: 2rem; font-weight: 700; color: #e94560; }
+        .stat-card .label { font-size: 0.85rem; margin-top: 5px; opacity: 0.85; }
+        .canvas-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 15px; margin: 20px 0;
+        }
+        .canvas-cell {
+            background: #f0f4ff; border-left: 4px solid #e94560;
+            padding: 15px; border-radius: 6px;
+        }
+        .canvas-cell.full { grid-column: 1 / -1; }
+        .canvas-cell h4 { margin-top: 0; color: #e94560; font-size: 0.95rem; }
+        .swot-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 15px; margin: 20px 0;
+        }
+        .swot-cell {
+            padding: 20px; border-radius: 10px; color: #fff;
+        }
+        .swot-cell.strengths { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+        .swot-cell.weaknesses { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .swot-cell.opportunities { background: linear-gradient(135deg, #2980b9, #3498db); }
+        .swot-cell.threats { background: linear-gradient(135deg, #8e44ad, #9b59b6); }
+        .swot-cell h4 { color: #fff; margin-top: 0; }
+        .swot-cell ul { padding-left: 18px; }
+        .swot-cell li { color: rgba(255,255,255,0.95); font-size: 0.9rem; }
+        .lifecycle {
+            display: flex; gap: 15px; margin: 20px 0; flex-wrap: wrap;
+        }
+        .lifecycle-phase {
+            flex: 1; min-width: 200px; padding: 20px;
+            border-radius: 10px; text-align: center;
+        }
+        .lifecycle-phase.intro { background: #dfe6e9; }
+        .lifecycle-phase.growth { background: #55efc4; }
+        .lifecycle-phase.maturity { background: #74b9ff; }
+        .lifecycle-phase.renewal { background: #a29bfe; color: #fff; }
+        .lifecycle-phase h4 { margin-top: 0; }
+        .banner {
+            max-width: 960px; margin: 30px auto; border-radius: 12px;
+            overflow: hidden; height: 200px;
+            background: linear-gradient(135deg, #0f3460, #e94560);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.5rem; font-weight: 600;
+        }
+        .highlight-box {
+            background: #fff3cd; border-left: 4px solid #ffc107;
+            padding: 15px 20px; border-radius: 6px; margin: 15px 0;
+        }
+        .tag {
+            display: inline-block; background: #e94560; color: #fff;
+            padding: 3px 10px; border-radius: 15px; font-size: 0.8rem;
+            margin: 2px;
+        }
+        footer {
+            text-align: center; padding: 40px; background: #1a1a2e;
+            color: #ccc; margin-top: 60px;
+        }
+        footer a { color: #e94560; text-decoration: none; }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            section { margin: 30px 15px; padding: 25px; }
+            .canvas-grid, .swot-grid { grid-template-columns: 1fr; }
+            nav ul li a { font-size: 0.7rem; padding: 4px 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <ul>
+        <li><a href="#intro">Intro</a></li>
+        <li><a href="#statuts">01. Statuts</a></li>
+        <li><a href="#comptes">02. Comptes</a></li>
+        <li><a href="#pitch">03. Pitch</a></li>
+        <li><a href="#mission">04. Mission</a></li>
+        <li><a href="#canvas">05. Canvas</a></li>
+        <li><a href="#innovation">06. Innovation</a></li>
+        <li><a href="#concurrence">07. Concurrence</a></li>
+        <li><a href="#segmentation">08. Segmentation</a></li>
+        <li><a href="#cycle">09. Cycle de vie</a></li>
+        <li><a href="#financier">10. Financier</a></li>
+        <li><a href="#swot">11. SWOT</a></li>
+    </ul>
+</nav>
+
+<div class="hero" id="intro">
+    <div>
+        <h1>Smals ASBL</h1>
+        <p>Audit strategique — Portfolio d'entreprise</p>
+        <p class="subtitle">Salaheddine Chouaref | Master 2 Ingenieur Industriel — Informatique | ISIB Bruxelles | 2025-2026</p>
+    </div>
+</div>
+
+<!-- ======== 01. STATUTS ======== -->
+<section id="statuts">
+    <h2><span>01.</span> Statuts de l'entreprise</h2>
+
+    <h4>Forme juridique</h4>
+    <p>Smals est une <strong>Association Sans But Lucratif (ASBL)</strong> de droit belge, constituee le <strong>12 avril 1939</strong> sous la denomination initiale <em>"Allocations familiales — Societe de Mecanographie"</em>. Elle a ete renommee <strong>"Smals"</strong> en 2007.</p>
+
+    <h4>Identification</h4>
+    <table>
+        <tr><th>Donnee</th><th>Detail</th></tr>
+        <tr><td>Numero BCE (TVA)</td><td>BE 0406.798.006</td></tr>
+        <tr><td>Forme juridique</td><td>ASBL</td></tr>
+        <tr><td>Date de constitution</td><td>12 avril 1939 (10/02/1940 au registre)</td></tr>
+        <tr><td>Siege social</td><td>Avenue Fonsny 20, 1060 Saint-Gilles (Bruxelles)</td></tr>
+        <tr><td>Secteur</td><td>Services ICT pour le secteur public</td></tr>
+        <tr><td>Publication statuts</td><td>Moniteur belge / eJustice (annexes ASBL)</td></tr>
+    </table>
+
+    <h4>Objet social</h4>
+    <p>Smals a pour objet de fournir des <strong>services ICT mutualisees exclusivement a ses membres</strong>, des institutions publiques belges actives dans la securite sociale, les soins de sante et les services publics federaux. L'association opere <strong>au prix coutant</strong>, sans marge beneficiaire.</p>
+
+    <h4>Gouvernance</h4>
+    <ul>
+        <li><strong>Conseil d'administration :</strong> 19 membres (dont 7 femmes), representants des institutions membres</li>
+        <li><strong>Organes statutaires :</strong> Assemblee generale des membres, Conseil d'administration, Comite de direction</li>
+        <li><strong>Controle :</strong> Commissaire aux comptes + audit interne + gestion des risques</li>
+    </ul>
+
+    <div class="highlight-box">
+        <strong>Consultation des statuts :</strong> Les statuts publies sont consultables sur <a href="https://www.ejustice.just.fgov.be/vzw/vzwf.htm" target="_blank">eJustice — ASBL</a> en recherchant le numero d'entreprise 0406.798.006.
+    </div>
+</section>
+
+<div class="banner">Smals — For and by the public sector</div>
+
+<!-- ======== 02. COMPTES ANNUELS ======== -->
+<section id="comptes">
+    <h2><span>02.</span> Comptes annuels (BNB)</h2>
+
+    <p>Les comptes annuels de Smals sont deposes aupres de la <strong>Banque Nationale de Belgique (BNB)</strong>. Le dernier depot date du <strong>03/07/2025</strong>.</p>
+
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="number">573 M&euro;</div>
+            <div class="label">Chiffre d'affaires 2024</div>
+        </div>
+        <div class="stat-card">
+            <div class="number">515 M&euro;</div>
+            <div class="label">Chiffre d'affaires 2023</div>
+        </div>
+        <div class="stat-card">
+            <div class="number">2 200+</div>
+            <div class="label">Collaborateurs (2024)</div>
+        </div>
+        <div class="stat-card">
+            <div class="number">332</div>
+            <div class="label">Institutions membres</div>
+        </div>
+    </div>
+
+    <h4>Evolution du chiffre d'affaires</h4>
+    <table>
+        <tr><th>Annee</th><th>CA (millions &euro;)</th><th>Croissance</th></tr>
+        <tr><td>2021</td><td>~390</td><td>—</td></tr>
+        <tr><td>2022</td><td>~439</td><td>+12,6%</td></tr>
+        <tr><td>2023</td><td>515</td><td>+17,3%</td></tr>
+        <tr><td>2024</td><td>573</td><td>+11,3%</td></tr>
+    </table>
+
+    <h4>Repartition du CA par activite (2023)</h4>
+    <table>
+        <tr><th>Activite</th><th>Part du CA</th><th>Croissance annuelle</th></tr>
+        <tr><td>Detachement de personnel & specialistes externes</td><td>59%</td><td>+19%</td></tr>
+        <tr><td>Infrastructure IT & operations</td><td>21,3%</td><td>+9,4%</td></tr>
+        <tr><td>Developpement d'applications</td><td>19,7%</td><td>+21,5%</td></tr>
+    </table>
+
+    <h4>Economies realisees pour les membres</h4>
+    <ul>
+        <li><strong>ReUse (reutilisation logicielle) :</strong> 44 M&euro; d'economies (100+ composants generiques)</li>
+        <li><strong>Achats groupes & services partages :</strong> 52,6 M&euro; d'economies</li>
+        <li><strong>Total economies :</strong> ~97 M&euro; par an</li>
+    </ul>
+
+    <div class="highlight-box">
+        <strong>Consultation BNB :</strong> Comptes annuels consultables gratuitement sur <a href="https://www.nbb.be/fr/centrale-des-bilans" target="_blank">Centrale des bilans — BNB</a> (numero 0406.798.006).
+    </div>
+</section>
+
+<!-- ======== 03. PITCH ======== -->
+<section id="pitch">
+    <h2><span>03.</span> Pitch de presentation</h2>
+
+    <div style="background: linear-gradient(135deg, #1a1a2e, #0f3460); color: #fff; padding: 30px; border-radius: 10px; font-size: 1.05rem; line-height: 1.9;">
+        <p><strong>Depuis 1939</strong>, Smals est le partenaire ICT de reference du secteur public belge. Association sans but lucratif, elle met a disposition de <strong>332 institutions publiques</strong> plus de <strong>2 200 specialistes IT</strong> pour concevoir, developper et operer les systemes informatiques qui font tourner la securite sociale, les soins de sante et les services publics federaux de la Belgique.</p>
+        <br>
+        <p>Avec un chiffre d'affaires de <strong>573 millions d'euros en 2024</strong>, Smals est l'une des plus grandes organisations IT du pays. Son modele unique — <strong>au prix coutant, par et pour le secteur public</strong> — garantit que chaque euro investi sert directement les citoyens et les entreprises belges.</p>
+        <br>
+        <p>De l'<strong>eBox</strong> (boite mail securisee pour millions de citoyens) a la <strong>plateforme eHealth</strong> (echange medical electronique), en passant par <strong>CSAM</strong> (authentification digitale) et le <strong>G-Cloud</strong> (cloud gouvernemental), Smals est le moteur invisible de la transformation digitale de l'Etat belge.</p>
+    </div>
+</section>
+
+<div class="banner">85 ans d'innovation au service du citoyen</div>
+
+<!-- ======== 04. MISSION, VISION, VALEURS ======== -->
+<section id="mission">
+    <h2><span>04.</span> Mission, Vision et Valeurs</h2>
+
+    <h4>Mission</h4>
+    <p>Smals soutient et accompagne ses membres — institutions publiques de securite sociale, de soins de sante et services publics federaux — dans la <strong>gestion de l'information</strong>. Par la gestion conjointe de projets, les achats groupes et les services partages, Smals cree des <strong>economies d'echelle</strong> au benefice de ses membres et, in fine, des citoyens belges.</p>
+
+    <h4>Vision</h4>
+    <p>Devenir le <strong>centre d'excellence ICT de reference</strong> pour le secteur public belge, en anticipant les evolutions technologiques (cloud, IA, blockchain, API) et en offrant des solutions digitales innovantes, securisees et accessibles qui placent le citoyen au centre de chaque service.</p>
+
+    <h4>Valeurs</h4>
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="number" style="font-size: 1.3rem;">Service public</div>
+            <div class="label">Chaque projet sert l'interet general, jamais un interet commercial</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" style="font-size: 1.3rem;">Innovation</div>
+            <div class="label">Recherche permanente de solutions technologiques a la pointe</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" style="font-size: 1.3rem;">Collaboration</div>
+            <div class="label">Mutualisation, partage et cooperation entre institutions</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" style="font-size: 1.3rem;">Excellence</div>
+            <div class="label">Top Employer 16 annees consecutives, 78% de specialistes IT</div>
+        </div>
+    </div>
+</section>
+
+<!-- ======== 05. BUSINESS CANVAS MODEL ======== -->
+<section id="canvas">
+    <h2><span>05.</span> Business Model Canvas</h2>
+
+    <div class="canvas-grid">
+        <div class="canvas-cell">
+            <h4>Partenaires cles</h4>
+            <ul>
+                <li>BCSS (Banque Carrefour Securite Sociale)</li>
+                <li>ONSS, ONEM, INAMI, SPF Sante</li>
+                <li>Plateforme eHealth</li>
+                <li>Belnet (reseau recherche belge)</li>
+                <li>Fournisseurs IT : Axway, Oracle, Microsoft, IBM</li>
+                <li>EBSI (European Blockchain Service Infrastructure)</li>
+            </ul>
+        </div>
+        <div class="canvas-cell">
+            <h4>Activites cles</h4>
+            <ul>
+                <li>Developpement d'applications sur mesure</li>
+                <li>Gestion d'infrastructure IT (G-Cloud)</li>
+                <li>Detachement de specialistes ICT</li>
+                <li>Recherche & innovation (IA, blockchain, API)</li>
+                <li>Achats groupes & marches publics</li>
+                <li>Formation & centre de competences</li>
+            </ul>
+        </div>
+        <div class="canvas-cell">
+            <h4>Ressources cles</h4>
+            <ul>
+                <li>2 200+ collaborateurs (78% IT)</li>
+                <li>Data centers & infrastructure G-Cloud</li>
+                <li>100+ composants logiciels reutilisables (ReUse)</li>
+                <li>Expertise sectorielle de 85 ans</li>
+                <li>Certifications (Top Employer, ISO)</li>
+            </ul>
+        </div>
+        <div class="canvas-cell">
+            <h4>Proposition de valeur</h4>
+            <ul>
+                <li>Services IT mutualises au prix coutant</li>
+                <li>Economies d'echelle (~97 M&euro;/an)</li>
+                <li>Expertise sectorielle publique unique</li>
+                <li>Continuite & fiabilite depuis 1939</li>
+                <li>Innovation appliquee (eBox, eHealth, CSAM)</li>
+            </ul>
+        </div>
+        <div class="canvas-cell">
+            <h4>Relations clients</h4>
+            <ul>
+                <li>Partenariat "in-house" a long terme</li>
+                <li>Gouvernance partagee (CA = representants membres)</li>
+                <li>Support continu & centre de contact Eranova</li>
+                <li>Co-construction des solutions</li>
+            </ul>
+        </div>
+        <div class="canvas-cell">
+            <h4>Canaux</h4>
+            <ul>
+                <li>Relation directe institution-a-institution</li>
+                <li>Portails en ligne (MySocialSecurity, eBox)</li>
+                <li>Centre de contact Eranova (300 000+ appels/an)</li>
+                <li>Marches publics & appels d'offres</li>
+            </ul>
+        </div>
+        <div class="canvas-cell">
+            <h4>Segments clients</h4>
+            <ul>
+                <li>Institutions de securite sociale (ONSS, ONEM, INAMI...)</li>
+                <li>Secteur soins de sante (hopitaux, medecins, pharmacies)</li>
+                <li>Services publics federaux (SPF)</li>
+                <li>Beneficiaires indirects : 11,5M de citoyens belges</li>
+            </ul>
+        </div>
+        <div class="canvas-cell">
+            <h4>Structure de couts</h4>
+            <ul>
+                <li>Personnel : ~60% (2 200 collaborateurs)</li>
+                <li>Sous-traitance privee : part significative (298 M&euro;)</li>
+                <li>Infrastructure & licences logicielles</li>
+                <li>Fonctionnement au prix coutant (0% marge)</li>
+            </ul>
+        </div>
+        <div class="canvas-cell full">
+            <h4>Sources de revenus</h4>
+            <ul>
+                <li><strong>Facturation aux membres au prix coutant</strong> — 573 M&euro; (2024)</li>
+                <li>Cotisations des 332 institutions membres</li>
+                <li>Financements europeens (projets EBSI, eIDAS)</li>
+                <li><em>Aucun benefice commercial — ASBL a marge nulle</em></li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ======== 06. INNOVATION ======== -->
+<section id="innovation">
+    <h2><span>06.</span> Positionnement en matiere d'innovation</h2>
+
+    <p>Smals est un <strong>acteur majeur de l'innovation publique en Belgique</strong>, reconnu a plusieurs reprises par les <strong>Agoria eGov Awards</strong>. L'innovation chez Smals n'est pas un objectif commercial mais un levier pour ameliorer les services aux citoyens.</p>
+
+    <h4>Axes d'innovation majeurs</h4>
+
+    <table>
+        <tr><th>Domaine</th><th>Projet / Initiative</th><th>Impact</th></tr>
+        <tr>
+            <td><strong>Cloud gouvernemental</strong></td>
+            <td>G-Cloud — infrastructure cloud mutualisee</td>
+            <td>Reduction des couts IT pour toutes les administrations; elu Meilleur Projet eGov 2016</td>
+        </tr>
+        <tr>
+            <td><strong>API & interoperabilite</strong></td>
+            <td>Plateforme API (Axway Amplify)</td>
+            <td>Echanges de donnees securises entre 300+ institutions; modele de reference europeen</td>
+        </tr>
+        <tr>
+            <td><strong>Blockchain</strong></td>
+            <td>EBSI — European Blockchain Service Infrastructure</td>
+            <td>Noeud belge gere par Smals + Belnet; diplomes & identites verifiables pan-europeens</td>
+        </tr>
+        <tr>
+            <td><strong>eHealth</strong></td>
+            <td>Plateforme eHealth — 9 services de base</td>
+            <td>Connexion electronique de tous les acteurs de sante belges (medecins, hopitaux, labos, pharmacies)</td>
+        </tr>
+        <tr>
+            <td><strong>Identite digitale</strong></td>
+            <td>CSAM & eIDAS</td>
+            <td>Authentification securisee de millions de citoyens sur les services publics en ligne</td>
+        </tr>
+        <tr>
+            <td><strong>Communication digitale</strong></td>
+            <td>eBox citoyen & entreprise</td>
+            <td>Boite mail securisee remplacant le courrier postal officiel; valeur juridique equivalente au recommande</td>
+        </tr>
+        <tr>
+            <td><strong>Reutilisation logicielle</strong></td>
+            <td>Initiative ReUse</td>
+            <td>100+ composants generiques partages; 44 M&euro; d'economies/an</td>
+        </tr>
+        <tr>
+            <td><strong>Reponse de crise</strong></td>
+            <td>Applications Covid-19 (2020)</td>
+            <td>Developpement rapide de solutions de tracage, vaccination, certificats digitaux</td>
+        </tr>
+    </table>
+
+    <div class="highlight-box">
+        <strong>Ce qui rend Smals innovante :</strong> Son modele "in-house" a prix coutant permet de reinvestir 100% des economies dans l'innovation, sans pression actionnariale. La mutualisation (ReUse) accelere le deploiement : un composant developpe pour une institution beneficie a toutes les autres.
+    </div>
+</section>
+
+<div class="banner">G-Cloud | eBox | eHealth | CSAM | EBSI</div>
+
+<!-- ======== 07. CONCURRENCE ======== -->
+<section id="concurrence">
+    <h2><span>07.</span> Analyse de la concurrence</h2>
+
+    <p>Smals occupe une position <strong>unique</strong> sur le marche IT belge : ASBL "in-house" dediee exclusivement au secteur public. Ses "concurrents" sont plutot des <strong>fournisseurs complementaires</strong> du secteur prive auxquels les institutions publiques peuvent faire appel via marches publics.</p>
+
+    <h4>Benchmark concurrentiel</h4>
+    <table>
+        <tr>
+            <th>Critere</th>
+            <th>Smals</th>
+            <th>NRB</th>
+            <th>Cegeka</th>
+            <th>Cronos Group</th>
+        </tr>
+        <tr>
+            <td><strong>Statut</strong></td>
+            <td>ASBL (non-profit)</td>
+            <td>SA (commercial)</td>
+            <td>SA (commercial)</td>
+            <td>SA (commercial)</td>
+        </tr>
+        <tr>
+            <td><strong>CA</strong></td>
+            <td>573 M&euro;</td>
+            <td>~350 M&euro;</td>
+            <td>~900 M&euro;</td>
+            <td>~800 M&euro;</td>
+        </tr>
+        <tr>
+            <td><strong>Effectifs</strong></td>
+            <td>2 200</td>
+            <td>~2 600</td>
+            <td>~6 500</td>
+            <td>~8 000</td>
+        </tr>
+        <tr>
+            <td><strong>Focus</strong></td>
+            <td>100% secteur public</td>
+            <td>Public + prive</td>
+            <td>Prive + public</td>
+            <td>Prive + public</td>
+        </tr>
+        <tr>
+            <td><strong>Modele tarifaire</strong></td>
+            <td>Prix coutant</td>
+            <td>Marge commerciale</td>
+            <td>Marge commerciale</td>
+            <td>Marge commerciale</td>
+        </tr>
+        <tr>
+            <td><strong>Cloud</strong></td>
+            <td>G-Cloud (souverain)</td>
+            <td>Clara.net / prive</td>
+            <td>Hybrid cloud</td>
+            <td>Multi-cloud</td>
+        </tr>
+        <tr>
+            <td><strong>Satisfaction client</strong></td>
+            <td>Top Employer x16</td>
+            <td>76%</td>
+            <td>79-87%</td>
+            <td>78-83%</td>
+        </tr>
+    </table>
+
+    <h4>Avantage concurrentiel de Smals</h4>
+    <ul>
+        <li><strong>Modele "in-house" unique :</strong> les membres controlent l'association via les organes statutaires — contrairement a un prestataire externe</li>
+        <li><strong>Prix coutant :</strong> aucune marge beneficiaire, 100% de la valeur va au service public</li>
+        <li><strong>Expertise sectorielle de 85 ans :</strong> connaissance approfondie des processus de securite sociale et sante</li>
+        <li><strong>Mutualisation :</strong> economies d'echelle impossibles pour un prestataire prive servant un seul client</li>
+        <li><strong>Souverainete des donnees :</strong> G-Cloud belge, pas de dependance aux hyperscalers americains</li>
+    </ul>
+</section>
+
+<!-- ======== 08. SEGMENTATION, CIBLAGE, POSITIONNEMENT ======== -->
+<section id="segmentation">
+    <h2><span>08.</span> Segmentation, Ciblage, Positionnement et Differenciation</h2>
+
+    <h4>Segmentation</h4>
+    <table>
+        <tr><th>Segment</th><th>Description</th><th>Exemples</th></tr>
+        <tr>
+            <td><strong>Securite sociale</strong></td>
+            <td>Institutions gerant les droits sociaux des citoyens</td>
+            <td>ONSS, ONEM, INAMI, ONVA, Sigedis, BCSS</td>
+        </tr>
+        <tr>
+            <td><strong>Soins de sante</strong></td>
+            <td>Acteurs du secteur medical et pharmaceutique</td>
+            <td>Plateforme eHealth, SPF Sante publique</td>
+        </tr>
+        <tr>
+            <td><strong>Services publics federaux</strong></td>
+            <td>Administrations federales belges</td>
+            <td>SPF Finances, SPF Emploi, BOSA</td>
+        </tr>
+        <tr>
+            <td><strong>Beneficiaires indirects</strong></td>
+            <td>Citoyens et entreprises utilisant les services digitaux</td>
+            <td>11,5M de Belges (eBox, MyGov, CSAM)</td>
+        </tr>
+    </table>
+
+    <h4>Ciblage</h4>
+    <ul>
+        <li><strong>Ciblage primaire :</strong> institutions publiques membres (332 institutions) — relation exclusive et a long terme</li>
+        <li><strong>Ciblage secondaire :</strong> nouvelles institutions publiques pouvant devenir membres</li>
+        <li><strong>Ciblage RH :</strong> profils IT hautement qualifies (developpeurs, architectes, data engineers, specialistes cloud/securite)</li>
+    </ul>
+
+    <h4>Positionnement</h4>
+    <p style="font-size: 1.1rem; font-style: italic; text-align: center; padding: 20px; background: #f0f4ff; border-radius: 8px;">
+        "Le partenaire ICT exclusif du secteur public belge, offrant des solutions digitales innovantes, securisees et mutualisees, au prix coutant, depuis 1939."
+    </p>
+
+    <h4>Differenciation</h4>
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="number" style="font-size: 1.1rem;">Prix coutant</div>
+            <div class="label">Aucun concurrent prive ne peut offrir une marge de 0%</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" style="font-size: 1.1rem;">In-house</div>
+            <div class="label">Les membres sont proprietaires et decideurs de l'association</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" style="font-size: 1.1rem;">85 ans</div>
+            <div class="label">Expertise sectorielle inegalee en securite sociale</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" style="font-size: 1.1rem;">ReUse</div>
+            <div class="label">Mutualisation logicielle unique generant 44 M&euro;/an d'economies</div>
+        </div>
+    </div>
+</section>
+
+<!-- ======== 09. CYCLE DE VIE ======== -->
+<section id="cycle">
+    <h2><span>09.</span> Cycle de vie d'un produit : eBox Citoyen</h2>
+
+    <p>L'<strong>eBox Citoyen</strong> est la boite mail digitale securisee developpee par Smals, permettant aux citoyens belges de recevoir leurs documents officiels en ligne (allocations, pensions, fiches fiscales...) avec valeur juridique equivalente au recommande postal.</p>
+
+    <div class="lifecycle">
+        <div class="lifecycle-phase intro">
+            <h4>Introduction</h4>
+            <p><strong>2008-2012</strong></p>
+            <ul style="text-align: left; font-size: 0.85rem;">
+                <li>Conception et developpement initial</li>
+                <li>Premiers deploiements pilotes (ONSS, BCSS)</li>
+                <li>Authentification via eID</li>
+                <li>Agoria eGov Award 2012</li>
+            </ul>
+        </div>
+        <div class="lifecycle-phase growth">
+            <h4>Croissance</h4>
+            <p><strong>2013-2018</strong></p>
+            <ul style="text-align: left; font-size: 0.85rem;">
+                <li>Integration progressive de nouveaux organismes (ONEM, ONVA, Sigedis)</li>
+                <li>eBox Entreprise lance</li>
+                <li>Integration MySocialSecurity.be</li>
+                <li>Adoption massive post-Digital Belgium</li>
+            </ul>
+        </div>
+        <div class="lifecycle-phase maturity">
+            <h4>Maturite</h4>
+            <p><strong>2019-aujourd'hui</strong></p>
+            <ul style="text-align: left; font-size: 0.85rem;">
+                <li>Millions d'utilisateurs actifs</li>
+                <li>Integration MyGov.be & CSAM</li>
+                <li>Acceleration Covid-19 (digitalisation forcee)</li>
+                <li>Remplacement progressif du courrier postal</li>
+            </ul>
+        </div>
+        <div class="lifecycle-phase renewal">
+            <h4>Renouvellement</h4>
+            <p><strong>Futur</strong></p>
+            <ul style="text-align: left; font-size: 0.85rem;">
+                <li>Integration IA (tri, resume automatique)</li>
+                <li>Wallet europeen d'identite (eIDAS 2.0)</li>
+                <li>Extension a toutes les administrations</li>
+                <li>Interoperabilite europeenne</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ======== 10. DIAGNOSTIC FINANCIER ======== -->
+<section id="financier">
+    <h2><span>10.</span> Diagnostic financier</h2>
+
+    <h4>Croissance soutenue</h4>
+    <table>
+        <tr><th>Indicateur</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th></tr>
+        <tr><td><strong>Chiffre d'affaires</strong></td><td>~390 M&euro;</td><td>~439 M&euro;</td><td>515 M&euro;</td><td>573 M&euro;</td></tr>
+        <tr><td><strong>Effectifs</strong></td><td>~1 900</td><td>~2 100</td><td>2 166</td><td>2 200+</td></tr>
+        <tr><td><strong>ETP (equivalents temps plein)</strong></td><td>—</td><td>—</td><td>2 138,5</td><td>—</td></tr>
+        <tr><td><strong>Institutions membres</strong></td><td>~300</td><td>~320</td><td>332</td><td>332+</td></tr>
+        <tr><td><strong>Recrutements</strong></td><td>—</td><td>—</td><td>200</td><td>—</td></tr>
+    </table>
+
+    <h4>Structure des revenus (2023)</h4>
+    <table>
+        <tr><th>Source</th><th>Part</th><th>Montant estime</th></tr>
+        <tr><td>Collaboration secteur prive (sous-traitance)</td><td>57%</td><td>~298 M&euro;</td></tr>
+        <tr><td>Infrastructure IT & operations</td><td>21,3%</td><td>~110 M&euro;</td></tr>
+        <tr><td>Developpement d'applications</td><td>19,7%</td><td>~101 M&euro;</td></tr>
+    </table>
+
+    <h4>Indicateurs cles</h4>
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="number">+47%</div>
+            <div class="label">Croissance CA sur 4 ans (2021-2024)</div>
+        </div>
+        <div class="stat-card">
+            <div class="number">0&euro;</div>
+            <div class="label">Benefice distribue (ASBL, prix coutant)</div>
+        </div>
+        <div class="stat-card">
+            <div class="number">97 M&euro;</div>
+            <div class="label">Economies generees pour les membres/an</div>
+        </div>
+        <div class="stat-card">
+            <div class="number">16x</div>
+            <div class="label">Annees consecutives Top Employer</div>
+        </div>
+    </div>
+
+    <h4>Analyse</h4>
+    <ul>
+        <li><strong>Sante financiere :</strong> Croissance reguliere et soutenue (+47% en 4 ans) dans un contexte de digitalisation acceleree du secteur public</li>
+        <li><strong>Modele economique :</strong> Pas de marge beneficiaire (ASBL), ce qui rend les ratios de rentabilite classiques non pertinents — l'indicateur cle est l'economie generee pour les membres</li>
+        <li><strong>Risque financier :</strong> Faible — revenus recurrents lies aux cotisations et facturations de services essentiels; base diversifiee de 332 membres</li>
+        <li><strong>Dependance :</strong> 57% du CA via sous-traitance privee — risque de dependance aux prestataires externes pour les competences</li>
+        <li><strong>Investissement humain :</strong> 200 recrutements en 2023, montrant une politique de croissance active malgre la tension sur le marche IT</li>
+    </ul>
+</section>
+
+<!-- ======== 11. SWOT ======== -->
+<section id="swot">
+    <h2><span>11.</span> Analyse SWOT</h2>
+
+    <div class="swot-grid">
+        <div class="swot-cell strengths">
+            <h4>Forces (Strengths)</h4>
+            <ul>
+                <li>85 ans d'expertise sectorielle unique (securite sociale & sante)</li>
+                <li>Modele ASBL au prix coutant — confiance totale des membres</li>
+                <li>2 200+ collaborateurs dont 78% de specialistes IT</li>
+                <li>Top Employer 16 annees consecutives</li>
+                <li>Portfolio produits critiques (eBox, eHealth, CSAM, G-Cloud)</li>
+                <li>Mutualisation ReUse : 44 M&euro; d'economies/an</li>
+                <li>Gouvernance participative (membres = decideurs)</li>
+                <li>332 institutions membres — base client large et stable</li>
+            </ul>
+        </div>
+        <div class="swot-cell weaknesses">
+            <h4>Faiblesses (Weaknesses)</h4>
+            <ul>
+                <li>Dependance a la sous-traitance privee (57% du CA)</li>
+                <li>Marge nulle = capacite d'investissement limitee par les cotisations</li>
+                <li>Rigidite des marches publics (procedures longues, lourdeur administrative)</li>
+                <li>Salaires potentiellement moins competitifs que le prive pour attirer les talents IT</li>
+                <li>Focus exclusif Belgique — pas d'expansion internationale</li>
+                <li>Complexite bilingue (FR/NL) dans les developpements</li>
+                <li>Image "administration" pouvant freiner l'attraction de jeunes talents</li>
+            </ul>
+        </div>
+        <div class="swot-cell opportunities">
+            <h4>Opportunites (Opportunities)</h4>
+            <ul>
+                <li>Acceleration de la digitalisation publique post-Covid</li>
+                <li>Reglementations europeennes (eIDAS 2.0, Digital Identity Wallet)</li>
+                <li>Demande croissante en IA, data analytics et cybersecurite</li>
+                <li>Souverainete numerique : G-Cloud vs hyperscalers americains</li>
+                <li>Projets europeens (EBSI blockchain, CEF Digital)</li>
+                <li>Extension vers de nouvelles institutions membres</li>
+                <li>Partenariats academiques et programmes de recherche</li>
+            </ul>
+        </div>
+        <div class="swot-cell threats">
+            <h4>Menaces (Threats)</h4>
+            <ul>
+                <li>Guerre des talents IT — difficulte de recrutement dans un marche tendu</li>
+                <li>Cybermenaces croissantes ciblant les infrastructures publiques</li>
+                <li>Concurrence des hyperscalers (AWS, Azure, GCP) sur le cloud souverain</li>
+                <li>Obsolescence technologique rapide (dette technique)</li>
+                <li>Pression budgetaire de l'Etat belge (austerite, dette publique)</li>
+                <li>Fragmentation politique belge impactant les decisions IT federales</li>
+                <li>Prestataires prives agressifs sur les marches publics IT</li>
+            </ul>
+        </div>
+    </div>
+
+    <h4>Conclusion strategique</h4>
+    <div style="background: linear-gradient(135deg, #1a1a2e, #0f3460); color: #fff; padding: 25px; border-radius: 10px; line-height: 1.8;">
+        <p>Smals beneficie d'un <strong>positionnement strategique unique</strong> en tant qu'ASBL "in-house" du secteur public belge, un modele sans equivalent en Europe. Sa croissance de <strong>+47% en 4 ans</strong> (573 M&euro; en 2024) demontre la pertinence de son modele mutualiste.</p>
+        <br>
+        <p>Les <strong>opportunites majeures</strong> resident dans la vague de digitalisation publique europeenne (eIDAS 2.0, souverainete numerique, IA) qui alignent parfaitement la mission de Smals avec les priorites politiques actuelles.</p>
+        <br>
+        <p>Le <strong>defi principal</strong> reste l'attraction et la retention des talents IT dans un marche ultra-competitif, ainsi que la reduction de la dependance a la sous-traitance privee (57% du CA). La consolidation du G-Cloud souverain face aux hyperscalers americains constituera un enjeu strategique decisif pour les prochaines annees.</p>
+    </div>
+</section>
+
+<footer>
+    <p><strong>Salaheddine Chouaref</strong> — Master 2 Ingenieur Industriel — Informatique | ISIB Bruxelles</p>
+    <p>
+        ISIB Bruxelles — Ingenieur Industriel, option Informatique
+    </p>
+    <p style="margin-top: 15px; opacity: 0.6; font-size: 0.8rem;">Portfolio realise dans le cadre du cours d'Economie & Gestion — ISIB 2025-2026</p>
+</footer>
+
+<script>
+    // Active nav link on scroll
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('nav a');
+
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop - 100;
+            if (pageYOffset >= sectionTop) current = section.getAttribute('id');
+        });
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+        });
+    });
+
+    // Smooth scroll
+    navLinks.forEach(link => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            const target = document.querySelector(link.getAttribute('href'));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+</script>
+
+</body>
+</html>
